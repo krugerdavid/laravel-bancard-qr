@@ -137,3 +137,20 @@ it('sends amount as a number, not a string (doc: Number)', function () {
     $sent = json_decode((string) $history[0]['request']->getBody(), true);
     expect($sent['amount'])->toBe(12345);
 });
+
+it('wraps connection errors without a response in an exception', function () {
+    $mock = new MockHandler([
+        new \GuzzleHttp\Exception\ConnectException(
+            'cURL error 28: Operation timed out',
+            new \GuzzleHttp\Psr7\Request('PUT', 'selling/payments/revert/alias-123')
+        ),
+    ]);
+
+    $manager = new BancardQRManager($this->config);
+    $refProperty = (new ReflectionObject($manager))->getProperty('client');
+    $refProperty->setAccessible(true);
+    $refProperty->setValue($manager, new Client(['handler' => HandlerStack::create($mock)]));
+
+    expect(fn () => $manager->revert('alias-123'))
+        ->toThrow(\Exception::class, 'cURL error 28: Operation timed out');
+});

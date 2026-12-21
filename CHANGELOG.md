@@ -1,5 +1,10 @@
 # Change Log
 
+## Unreleased
+
+### Fixed
+* Connection errors (timeouts, DNS) no longer cause a fatal `Error` in `formatException`; they are wrapped in `\Exception` like other API errors
+
 ## 2.0.0 - 2025-03-09
 
 ### Added

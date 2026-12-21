@@ -4,6 +4,7 @@ namespace KrugerDavid\LaravelBancardQR;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
+use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Utils;
 use Illuminate\Support\Facades\Log;
 
@@ -131,7 +132,7 @@ class BancardQRManager
     protected function formatException(GuzzleException $e): \Exception
     {
         $message = $e->getMessage();
-        $response = $e->getResponse();
+        $response = $e instanceof RequestException ? $e->getResponse() : null;
 
         if ($response !== null) {
             try {
